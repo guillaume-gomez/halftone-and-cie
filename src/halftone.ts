@@ -131,10 +131,10 @@ export function halftoneDuatone(
   const contextTargetLayerOne = getContext(canvasLayerOne);
   const contextTargetLayerTwo = getContext(canvasLayerTwo);
 
-  contextTarget.globalAlpha = 0.8;
-
   contextTarget.fillStyle = halftoneDuatoneParams.backgroundColor;
   contextTarget.fillRect(0, 0, canvasTarget.width, canvasTarget.height);
+
+  contextTarget.globalAlpha = 0.8;
 
   halftone(contextTargetLayerOne, contextTarget, width, height, { ...rest, angle: 0, dotColor: colorLayer1 });
   halftone(contextTargetLayerTwo, contextTarget, width, height, { ...rest, angle, dotColor: colorLayer2 });
@@ -152,6 +152,9 @@ function halftone(
     dotColor = "red"
   } : HalftoneParams
 ) : void {
+  if(dotResolution <= 0) {
+    throw new Error("Dot resolution must be positive");
+  }
 
   const sourceImageData = contextSource.getImageData(0, 0, width, height);
 
@@ -165,6 +168,7 @@ function halftone(
   const maxY = Math.max(...boundaries.map((point) => point[1])) | 0;
   const maxX = Math.max(...boundaries.map((point) => point[0])) | 0;
 
+  contextTarget.beginPath();
   for (let y = minY; y < maxY; y += dotResolution) {
     for (let x = minX; x < maxX; x += dotResolution) {
 
@@ -190,13 +194,12 @@ function halftone(
       const alpha = sourceImageData.data[index + 3];
       if (alpha) {
         const circleRadius = map(value, 0, 255, dotSize / 2, 0);
-        contextTarget.beginPath();
+        contextTarget.moveTo(rotatedX + circleRadius, rotatedY);
         contextTarget.arc(rotatedX, rotatedY, circleRadius, 0, Math.PI * 2);
-        contextTarget.closePath();
-        contextTarget.fill();
       }
     }
   }
+  contextTarget.fill();
 }
 
 interface FromRGBToCMYKParams {
@@ -271,7 +274,7 @@ export function fromRGBToCMYK(
     for (let y = 0; y < originCanvas.height; y++) {
       for (let x = 0; x < originCanvas.width; x++) {
         const index = positionToDataIndex(x, y, originCanvasImageData.width);
-        const [r, g, b, _a] = [
+        const [r, g, b, a] = [
           originCanvasImageData.data[index + 0],
           originCanvasImageData.data[index + 1],
           originCanvasImageData.data[index + 2],
@@ -282,13 +285,13 @@ export function fromRGBToCMYK(
           grayscaleImageData.data[index + 0] = 255 - keyValue;
           grayscaleImageData.data[index + 1] = 255 - keyValue;
           grayscaleImageData.data[index + 2] = 255 - keyValue;
-          grayscaleImageData.data[index + 3] = 255;
+          grayscaleImageData.data[index + 3] = a;
         } else {
           const complement = 255 - originCanvasImageData.data[index + i];
           grayscaleImageData.data[index + 0] = 255 - (complement - keyValue);
           grayscaleImageData.data[index + 1] = 255 - (complement - keyValue);
           grayscaleImageData.data[index + 2] = 255 - (complement - keyValue);
-          grayscaleImageData.data[index + 3] = 255;
+          grayscaleImageData.data[index + 3] = a;
         }
       }
     }
