@@ -177,8 +177,8 @@ function halftone(
       if (
         rotatedX < 0 ||
         rotatedY < 0 ||
-        rotatedX > width ||
-        rotatedY > height
+        rotatedX >= width ||
+        rotatedY >= height
       ) {
         continue;
       }
