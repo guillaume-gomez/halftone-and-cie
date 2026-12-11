@@ -18,7 +18,7 @@ export function reloadCanvasPreview(image: HTMLImageElement, canvas: HTMLCanvasE
   const [width, height] = resizeWithRatio(image.width, image.height, maxSize)
   canvas.width = width;
   canvas.height = height;
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if(!context) {
     throw new Error("Cannot find the context");
     return;
