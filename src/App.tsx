@@ -32,6 +32,7 @@ function App() {
   const [yellowAngle, setYellowAngle] = useState<number>(2);
   const [magentaAngle, setMagentaAngle] = useState<number>(75);
   const [keyAngle, setKeyAngle] = useState<number>(45);
+  const [noise, setNoise] = useState<number>(0.15);
 
   const [display2DView, setDisplay2DView] = useState<boolean>(false);
   const [widthTexture, setWidthTexture] = useState<number>(100);
@@ -83,7 +84,7 @@ function App() {
         addNoise(
           canvasBufferRef.current,
           canvasRef.current,
-          0.15
+          noise
         );
         break;
       case "CMYK+Noise":
@@ -124,6 +125,36 @@ function App() {
 
   function uploadImage(newImage: HTMLImageElement) {
     setImage(newImage);
+  }
+
+  function form() {
+    switch(imageProcessingMode) {
+      case "Noise":
+        return (
+              <Slider float step={0.01} min={0} max={1.0} value={noise} onChange={(value) => setNoise(value)} label="Noise" />
+        );
+      case "maskPoints":
+        return null;
+      case "CMYK":
+      case "CMYK+Noise":
+        return (<>
+                <Slider min={1} max={20} value={dotSize} onChange={(value) => setDotSize(value)} label="Dot size" />
+                <Slider min={1} max={20} value={dotResolution} onChange={(value) => setDotResolution(value)} label="Dot resolution" />
+                <Slider min={1} max={1920} value={maxSize} onChange={(value) => setMaxSize(value)} label="Max size" />
+                <Slider min={0} max={90} value={cyanAngle} onChange={(value) => setCyanAngle(value)} label="Cyan Angle" />
+                <Slider min={0} max={90} value={yellowAngle} onChange={(value) => setYellowAngle(value)} label="Yellow Angle" />
+                <Slider min={0} max={90} value={magentaAngle} onChange={(value) => setMagentaAngle(value)} label="Magenta Angle" />
+                <Slider min={0} max={90} value={keyAngle} onChange={(value) => setKeyAngle(value)} label="Key Angle" />
+              </>);
+      case "Duatone":
+      default:
+        return (<>
+                <Slider min={0} max={180} value={angle} onChange={(value) => setAngle(value)} label="Angle" />
+                <ColorInput value={dotColorOne} onChange={(value) => setDotColorOne(value)} label="Dot Color 1" />
+                <ColorInput value={dotColorTwo} onChange={(value) => setDotColorTwo(value)} label="Dot Color 2" />
+                <ColorInput value={backgroundColor} onChange={(value) => setBackgroundColor(value)} label="Background Color" />
+              </>);
+    }
   }
 
   function renderGenerateButton() {
@@ -171,33 +202,11 @@ function App() {
             </select>
             <CustomSettingsCard>
             <div className="Options">
-              <Slider min={1} max={20} value={dotSize} onChange={(value) => setDotSize(value)} label="Dot size" />
-              <Slider min={1} max={20} value={dotResolution} onChange={(value) => setDotResolution(value)} label="Dot resolution" />
-              <Slider min={1} max={1920} value={maxSize} onChange={(value) => setMaxSize(value)} label="Max size" />
-
-              {
-                imageProcessingMode === "Duatone" ?
-                <>
-                  <Slider min={0} max={180} value={angle} onChange={(value) => setAngle(value)} label="Angle" />
-                  <ColorInput value={dotColorOne} onChange={(value) => setDotColorOne(value)} label="Dot Color 1" />
-                  <ColorInput value={dotColorTwo} onChange={(value) => setDotColorTwo(value)} label="Dot Color 2" />
-                  <ColorInput value={backgroundColor} onChange={(value) => setBackgroundColor(value)} label="Background Color" />
-                </>
-                :
-                <>
-                  <Slider min={0} max={90} value={cyanAngle} onChange={(value) => setCyanAngle(value)} label="Cyan Angle" />
-                  <Slider min={0} max={90} value={yellowAngle} onChange={(value) => setYellowAngle(value)} label="Yellow Angle" />
-                  <Slider min={0} max={90} value={magentaAngle} onChange={(value) => setMagentaAngle(value)} label="Magenta Angle" />
-                  <Slider min={0} max={90} value={keyAngle} onChange={(value) => setKeyAngle(value)} label="Key Angle" />
-                  <ColorInput value={backgroundColor} onChange={(value) => setBackgroundColor(value)} label="Background Color" />
-                </>
-              }
-              </div>
-              </CustomSettingsCard>
-
-              <Toggle value={display2DView} label="2D view" toggle={() => setDisplay2DView(!display2DView)}/>
-
-              {renderGenerateButton()}
+              {form()}
+            </div>
+            </CustomSettingsCard>
+            <Toggle value={display2DView} label="2D view" toggle={() => setDisplay2DView(!display2DView)}/>
+            {renderGenerateButton()}
         </Card>
         <Card title="Result" className="bg-secondary w-full">
           { 
